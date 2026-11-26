@@ -9,7 +9,7 @@
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=64G
-#SBATCH --array=0-2%1
+#SBATCH --array=0-2%3
 #SBATCH --chdir=/nfs/jbailey5/baileyweb/cmeiersc/Projects/transmission-sim
 set -euo pipefail
 
@@ -20,7 +20,7 @@ export PYTHONPATH="$run_dir/source"
 export JAX_PLATFORMS=cuda
 export OMP_NUM_THREADS=4
 export OPENBLAS_NUM_THREADS=1
-# Reuse same-shape compilations across the three sequential split jobs.
+# Reuse same-shape compilations across the three split jobs.
 export JAX_COMPILATION_CACHE_DIR="$run_dir/jax_cache"
 export JAX_PERSISTENT_CACHE_MIN_COMPILE_TIME_SECS=1
 
