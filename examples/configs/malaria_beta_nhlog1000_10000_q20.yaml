@@ -1,8 +1,8 @@
-# Requested priors, 2026-11-20. Q is rounded continuous log-uniform, not log-weighted integers.
+# Updated p_init to Beta(1,9), 2026-12-06. Q is rounded continuous log-uniform, not log-weighted integers.
 seed: 2026112001
 num_generations: 120
-num_simulations_per_batch: 128
-num_batches: 7813
+num_simulations_per_batch: 125
+num_batches: 8000
 priors:
   num_hosts:
     dist: rounded_loguniform
@@ -33,9 +33,9 @@ priors:
     dist: beta
     kwargs:
       a: 1.0
-      b: 3.0
+      b: 9.0
 output:
-  store: outputs/transmission_120gen_1m_beta_nhlog1000_10000_q20_v1/train.zarr
+  store: outputs/transmission_120gen_1m_beta_nhlog1000_10000_q20_pinit_beta1_9_v3/train.zarr
   overwrite: false
   num_batches_per_write: 8
   chunks:

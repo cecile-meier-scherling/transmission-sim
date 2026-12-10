@@ -14,7 +14,7 @@
 set -euo pipefail
 
 repo=/nfs/jbailey5/baileyweb/cmeiersc/Projects/transmission-sim
-run_dir="$repo/outputs/transmission_120gen_1m_beta_nhlog1000_10000_q20_v1"
+run_dir="$repo/outputs/transmission_120gen_1m_beta_nhlog1000_10000_q20_pinit_beta1_9_v3"
 cd "$run_dir/source"
 export PYTHONPATH="$run_dir/source"
 export JAX_PLATFORMS=cuda
@@ -25,9 +25,9 @@ export JAX_COMPILATION_CACHE_DIR="$run_dir/jax_cache"
 export JAX_PERSISTENT_CACHE_MIN_COMPILE_TIME_SECS=1
 
 case "${SLURM_ARRAY_TASK_ID:?Submit as a Slurm array}" in
-  0) split=train; batches=7813; seed=2026112001 ;;
-  1) split=validation; batches=782; seed=2026112002 ;;
-  2) split=test; batches=782; seed=2026112003 ;;
+  0) split=train; batches=8000; seed=2026112001 ;;
+  1) split=validation; batches=800; seed=2026112002 ;;
+  2) split=test; batches=800; seed=2026112003 ;;
   *) exit 1 ;;
 esac
 
@@ -43,11 +43,12 @@ from examples.build_malaria_dataset import _build_simulator
 assert all(device.platform == 'gpu' for device in jax.devices()), jax.devices()
 print('Devices:', jax.devices(), flush=True)
 sim = _build_simulator(OmegaConf.load('examples/configs/malaria_beta_nhlog1000_10000_q20.yaml'))
+assert sim.p_init.kwargs == {'a': 1.0, 'b': 9.0}, sim.p_init
 start = time.monotonic()
 batch = sim.simulate_batch(jax.random.key(98765), num_generations=120,
-                          num_simulations=128, num_transmitted_alleles=20, p_init=.25)
+                          num_simulations=125, num_transmitted_alleles=20, p_init=.10)
 counts = np.asarray(batch.num_hosts_by_state)
-assert counts.shape == (128,120,62)
+assert counts.shape == (125,120,62)
 names = batch.parameter_names
 nh = np.asarray(batch.parameters)[:, names.index('num_hosts')].astype(int)
 assert np.all((nh >= 1000) & (nh <= 10000)) and len(np.unique(nh)) > 1
